@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DefaultShift</title>
+<meta name="description" content="DefaultShift (AAAI 2027): a paired, reference-relative audit of semantic default shift in accelerated text-to-image models, and DefaultShift-Select, an offline calibration method.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DefaultShift: Auditing Semantic Default Shift in Accelerated Text-to-Image Models">
+<meta property="og:description" content="Few-step text-to-image models can change the distribution of attributes a prompt leaves open. DefaultShift measures how much, and in which direction. AAAI 2027.">
+<meta property="og:url" content="https://xuanhuayin.github.io/DefaultShift/">
+<meta property="og:image" content="https://xuanhuayin.github.io/DefaultShift/static/images/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='7' width='26' height='7' rx='3.5' fill='%23f7a8c4'/%3E%3Crect x='3' y='18' width='16' height='7' rx='3.5' fill='%23c2295e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, precise academic project page; the paper speaks, the page frames it.
+   IDEA: the paper's own picture, two label histograms side by side, reference vs. replacement.
+   PICTURE: the teaser figure leads, then the method diagram and result panels on white plates.
+   COLOUR and TYPE: blush ground, deep rose for the name and actions, plum-ink text; Plus Jakarta Sans throughout.
+   LAYOUT: centred title band, teaser beside the summary, then one reading column with wide figures. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffafc,#160d12);--band:light-dark(#ffe3ed,#2a1520);--band2:light-dark(#fff5f9,#160d12);
+  --card:light-dark(#ffffff,#21141a);--soft:light-dark(#fff0f5,#2a1820);--line:light-dark(#f3cddb,#40252f);
+  --ink:light-dark(#2b1a22,#f8e8ef);--muted:light-dark(#76525f,#c9a6b4);
+  --rose:light-dark(#c2295e,#ff8db4);--rose-ink:light-dark(#ffffff,#2b0d19);--name:light-dark(#a3204f,#ffa3c3);
+  --shadow:0 14px 40px -18px light-dark(rgba(194,41,94,.35),rgba(0,0,0,.6))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--rose);text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+.narrow{max-width:820px}
+/* hero */
+.hero{background:radial-gradient(1200px 420px at 50% -80px,var(--band),transparent 70%),linear-gradient(180deg,var(--band) 0%,var(--band2) 100%);padding:clamp(40px,7vw,84px) 0 clamp(36px,5vw,56px);text-align:center}
+.venue{display:inline-block;font-weight:700;font-size:14px;letter-spacing:.02em;color:var(--rose);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 14px;margin-bottom:20px}
+h1{margin:0;line-height:1.05;text-wrap:balance}
+h1 .name{display:block;font-size:clamp(44px,7vw,72px);font-weight:800;letter-spacing:-.02em;color:var(--name)}
+h1 .sub{display:block;margin-top:14px;font-size:clamp(22px,3vw,32px);font-weight:700;letter-spacing:-.01em;color:var(--ink);line-height:1.2}
+.authors{margin:26px 0 4px;font-size:18px;font-weight:600}
+.authors span{white-space:nowrap}
+.aff{margin:0;color:var(--muted);font-size:15.5px}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--rose);color:var(--rose-ink);font-weight:700;font-size:15.5px;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s ease}
+.btn:hover{transform:translateY(-2px)}.btn:focus-visible,.copy:focus-visible,.toc a:focus-visible{outline:3px solid var(--name);outline-offset:3px}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.ghost{background:var(--card);color:var(--rose);border:1.5px solid var(--line);box-shadow:none}
+/* section nav */
+.toc{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;justify-content:center}
+.toc a{flex:none;color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px;padding:8px 14px;border-radius:999px}
+.toc a:hover{background:var(--soft);color:var(--rose)}
+@media (min-width:900px){.toc{position:sticky;top:0}}
+/* sections */
+section{padding:clamp(44px,6vw,76px) 0}
+section.tint{background:var(--soft)}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 10px;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px;line-height:1.3}
+.lede{color:var(--muted);margin:0 0 28px;max-width:70ch}
+p{margin:0 0 14px}
+.plate{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(10px,2vw,22px);box-shadow:var(--shadow)}
+.plate img{display:block;width:100%;height:auto;border-radius:8px}
+figure{margin:0}
+figcaption{color:var(--muted);font-size:14.5px;margin-top:12px;line-height:1.55}
+figcaption b{color:var(--ink)}
+.figblock{margin:30px 0}
+/* overview */
+.overview{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+.tldr{font-size:19px;line-height:1.55;margin:0 0 22px}
+.tldr strong{color:var(--name)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stat .v{font-size:clamp(23px,2.1vw,28px);font-weight:700;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+.stat .l{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.4}
+/* abstract */
+.abstract{font-size:17px}
+/* method steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.step .k{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--rose);font-weight:800;font-size:15px;margin-bottom:10px;border:1px solid var(--line)}
+.step p{font-size:15px;color:var(--muted);margin:0}
+.eq{font-size:clamp(18px,2.4vw,23px);text-align:center;margin:30px auto 0;padding:18px;border-radius:16px;background:var(--card);border:1px dashed var(--line);font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,serif}
+.eq .note{display:block;font:14.5px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--muted);margin-top:8px}
+/* findings */
+.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0}
+.find{border-top:3px solid var(--rose);background:var(--card);border-radius:0 0 14px 14px;padding:16px 18px;border-inline:1px solid var(--line);border-bottom:1px solid var(--line)}
+.find p{margin:0;font-size:15px;color:var(--muted)}
+/* tables */
+.scroll{overflow-x:auto}
+.tblwrap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 14px;text-align:left;white-space:nowrap}
+th{font-size:13.5px;color:var(--muted);font-weight:700;border-bottom:1.5px solid var(--line)}
+td{border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+td.hi{font-weight:700;color:var(--name)}
+.tblcap{color:var(--muted);font-size:14px;margin:10px 4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:28px}
+/* code */
+pre{position:relative;margin:0;background:light-dark(#2b1a22,#0f080b);color:#fbe7ef;border-radius:16px;padding:22px 20px;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.codebox{position:relative}
+.copy{position:absolute;z-index:2;top:10px;right:10px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fbe7ef;font:600 13.5px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.16)}
+.c{color:#f7a8c4}
+#bibtex{white-space:pre-wrap;overflow-wrap:anywhere;padding-right:96px}
+.narrow.wide{max-width:940px}
+footer{padding:36px 0 48px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:900px){.overview,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.finds{grid-template-columns:minmax(0,1fr)}.toc .wrap{justify-content:flex-start}}
+@media (max-width:600px){.steps,.stats{grid-template-columns:minmax(0,1fr)}#bibtex{padding-right:20px;padding-top:54px}table{font-size:13px}th,td{padding:8px 10px}.authors{font-size:16.5px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="venue">AAAI 2027</div>
+    <h1><span class="name">DefaultShift</span><span class="sub">Auditing Semantic Default Shift in Accelerated Text-to-Image Models</span></h1>
+    <p class="authors"><span>Xuanhua Yin</span>, <span>Chuanzhi Xu</span>, <span>Shunqi Mao</span>, <span>Wei Guo</span>, <span>Weidong Cai<sup>*</sup></span></p>
+    <p class="aff">School of Computer Science, The University of Sydney &nbsp;·&nbsp; <sup>*</sup>Corresponding author</p>
+    <nav class="links" aria-label="Paper links">
+      <a class="btn" href="https://arxiv.org/pdf/2608.21784"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper</a>
+      <a class="btn" href="https://arxiv.org/abs/2608.21784"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>arXiv</a>
+      <a class="btn" href="https://github.com/xuanhuayin/DefaultShift"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+      <a class="btn ghost" href="#citation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h4v5H6.5M7 13c0 2-1 3.5-2.5 4M15 8h4v5h-4.5M15 13c0 2-1 3.5-2.5 4"/></svg>BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#overview">Overview</a><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#results">Results</a><a href="#select">DefaultShift-Select</a><a href="#code">Code</a><a href="#citation">Citation</a>
+</div></nav>
+
+<main>
+<section id="overview">
+  <div class="wrap overview">
+    <figure>
+      <div class="plate"><a href="static/images/teaser.jpg"><img src="static/images/teaser.jpg" width="1100" height="1005" alt="Reference and accelerated models both draw plausible cars for 'A photo of a car', but with different color distributions; the bottom panel places DMD2, Turbo, Lightning, LCM and FLUX by their change in gray and warm mass."></a></div>
+      <figcaption>The same prompt can induce different semantic defaults. Each image is plausible; the difference lives in the distribution across repeated samples.</figcaption>
+    </figure>
+    <div>
+      <p class="tldr">Few-step models replace slower generators to save compute. They can also <strong>change what the model does when the prompt leaves an attribute open</strong>: the color of “a photo of a car”. DefaultShift measures that change, its size and its direction, and DefaultShift-Select corrects it offline.</p>
+      <div class="stats">
+        <div class="stat"><div class="v">14</div><div class="l">Reference and replacement pairs audited</div></div>
+        <div class="stat"><div class="v">0.054–0.303</div><div class="l">Adjusted color shift (TV<sub>adj</sub>) at q = 64, LCM to NitroFusion-4</div></div>
+        <div class="stat"><div class="v">10.3–35.1%</div><div class="l">Human-measured shift removed by DefaultShift-Select</div></div>
+        <div class="stat"><div class="v">+4.3 / +7.5</div><div class="l">Accuracy / worst-group points recovered downstream</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="abstract" class="tint">
+  <div class="wrap narrow">
+    <h2>Abstract</h2>
+    <p class="abstract">Few-step text-to-image models increasingly replace slower generators, yet acceleration can silently change distributions over unspecified attributes even when individual outputs remain plausible and aligned. We call these distributions <em>semantic defaults</em> and their change under replacement <em>semantic default shift</em>. Existing quality, preference, and diversity evaluations do not test whether a replacement preserves its reference model’s semantic defaults. We introduce DefaultShift, a paired audit that labels repeated samples with closed semantic vocabularies, measures probability-mass movement, and separates interpretable ranking from confirmatory cross-fit inference. Across 14 reference and replacement pairs, adjusted color discrepancies range from 0.054 to 0.303 with recipe-specific directions. A 1,000-image human audit reproduces the ordering. We further introduce DefaultShift-Select, an offline calibration method that reduces human-measured shift by 10.3%–35.1% across Turbo, DMD2, and FLUX without material quality loss. Under balanced evaluation, selected data recover 4.3 accuracy points and 7.5 worst-group points over uncalibrated replacement data. DefaultShift makes semantic preservation under acceleration measurable and actionable.</p>
+  </div>
+</section>
+
+<section id="method">
+  <div class="wrap">
+    <h2>Method</h2>
+    <p class="lede">A paired, reference-relative audit. The reference defines the behavior being compared; it is not treated as correct, fair, or representative.</p>
+    <figure>
+      <div class="plate"><a href="static/images/method.png"><img src="static/images/method.png" width="1690" height="1186" loading="lazy" alt="DefaultShift overview: matched sampling from reference and replacement, closed-vocabulary VLM labeling, distribution comparison, and DefaultShift-Select."></a></div>
+      <figcaption>Overview of DefaultShift. Matched samples from a declared reference and its accelerated replacement are mapped to a closed semantic vocabulary and compared as conditional distributions. DefaultShift-Select uses reference statistics and a quality-filtered replacement pool to build a distribution-matched offline subset.</figcaption>
+    </figure>
+    <div class="steps">
+      <div class="step"><div class="k">1</div><h3>Paired sampling</h3><p>q samples per object–template cell from reference T and replacement S, with paired seeds and each checkpoint’s official scheduler, guidance, resolution and steps.</p></div>
+      <div class="step"><div class="k">2</div><h3>Closed-vocabulary labels</h3><p>A frozen Qwen2.5-VL-3B returns one of 11 colors or <em>unclear</em>, one image per call. Unclear labels count toward coverage, not the histogram.</p></div>
+      <div class="step"><div class="k">3</div><h3>Bias-reduced distance</h3><p>Raw TV is positive even for identical models at finite q, so the reference’s own noise floor is subtracted. Signed category movement is kept for direction.</p></div>
+      <div class="step"><div class="k">4</div><h3>Staged inference</h3><p>A q = 32 pass ranks pairs at uniform cost. A q = 64 pass with two-fold signed cross-fit supports effect-size claims.</p></div>
+    </div>
+    <div class="eq">TV<sub>adj</sub>(T, S, p, a) = TV(P<sub>T</sub>, P<sub>S</sub>) − η<sub>T</sub>(p, a)
+      <span class="note">P<sub>T</sub> and P<sub>S</sub> are the empirical label histograms of one prompt cell. η<sub>T</sub> is the mean TV between two size-N bootstrap multisets of the reference labels. The same correction applies to Jensen–Shannon, Hellinger and categorical MMD.</span></div>
+  </div>
+</section>
+
+<section id="results" class="tint">
+  <div class="wrap">
+    <h2>Acceleration recipes differ in magnitude, attribute and direction</h2>
+    <p class="lede">48 objects × 4 templates = 192 cells per pair, 2,000 object-cluster bootstrap repetitions.</p>
+    <figure>
+      <div class="plate"><a href="static/images/results.png"><img src="static/images/results.png" width="1838" height="740" loading="lazy" alt="Three panels: color TV_adj with 95% intervals for 14 pairs; a four-attribute profile for six pairs; and the change in gray versus warm mass for DMD2, Turbo, Lightning, LCM and FLUX."></a></div>
+      <figcaption><b>a</b> The unified q = 64 audit over all 14 pairs, with 95% object-cluster intervals. <b>b</b> Color dominates the four-attribute profile; viewpoint shifts are small. <b>c</b> Replacement-minus-reference change in gray and warm mass reveals opposing recipe fingerprints.</figcaption>
+    </figure>
+    <div class="finds">
+      <div class="find"><h3>A spectrum, not fast vs. slow</h3><p>From 0.303 for NitroFusion-4 to 0.054 for LCM. The q = 32 and q = 64 rankings agree at Spearman 0.996.</p></div>
+      <div class="find"><h3>Direction matters</h3><p>DMD2 and Turbo lose gray and gain warm mass; FLUX moves the opposite way. A scalar distance alone cannot tell them apart.</p></div>
+      <div class="find"><h3>Stable ordering</h3><p>The main ordering holds across adjusted JS, Hellinger and categorical MMD, evaluator swaps, stress tests and independent human labels.</p></div>
+    </div>
+    <div class="tblwrap scroll">
+      <table>
+        <thead><tr><th>Reference</th><th>Replacement</th><th class="num">q = 32</th><th class="num">q = 64</th><th class="num">Signed cross-fit</th><th class="num">95% CI (q = 64)</th></tr></thead>
+        <tbody id="audit"></tbody>
+      </table>
+    </div>
+    <p class="tblcap">Unified color audit (TV<sub>adj</sub>, lower is better). The q = 32 screen and the q = 64 endpoint use identical cells.</p>
+    <figure class="figblock">
+      <div class="plate"><a href="static/images/qualitative.jpg"><img src="static/images/qualitative.jpg" width="1601" height="1567" loading="lazy" alt="Six reference and six accelerated samples each for bird, cat and dog prompts; accelerated rows concentrate on orange-brown birds, ginger cats and golden dogs."></a></div>
+      <figcaption>Illustrative reference and accelerated outputs for bird, cat and dog prompts under the same underspecified template. Quantitative conclusions use the complete frozen label banks, not this curated subset.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="select">
+  <div class="wrap">
+    <h2>DefaultShift-Select: reference-guided offline calibration</h2>
+    <p class="lede">Draw M ∈ {32, 64, 128} replacement candidates per object, drop those below a CLIP quality floor, and greedily keep the N = 32 whose label histogram is closest to the reference. A 16/16 reference split keeps target estimation apart from evaluation. Generator weights and sampling stay untouched.</p>
+    <figure>
+      <div class="plate"><a href="static/images/selection_examples.jpg"><img src="static/images/selection_examples.jpg" width="1855" height="558" loading="lazy" alt="For 'a photo of a helicopter': FLUX.1-dev reference samples, FLUX.1-schnell candidates marked selected, passed but not selected, or below the quality floor, and label histograms of reference, pool and the 32 selected."></a></div>
+      <figcaption>Selected and excluded FLUX.1-schnell candidates for <em>a photo of a helicopter</em>. Selection changes raw TV from 0.406 to 0.000 for this object; aggregate results use 24 held-out objects.</figcaption>
+    </figure>
+    <figure class="figblock">
+      <div class="plate"><a href="static/images/select.png"><img src="static/images/select.png" width="1791" height="474" loading="lazy" alt="Color TV versus candidate budget for Turbo, DMD2 and FLUX, where DefaultShift-Select tracks the candidate oracle; and TV reduction versus random under the primary VLM, a second VLM and human labels."></a></div>
+      <figcaption><b>a</b> DefaultShift-Select approaches a same-pool oracle as the budget grows. <b>b</b> Gains hold under an independent evaluator and human labels.</figcaption>
+    </figure>
+    <div class="two">
+      <div>
+        <div class="tblwrap scroll">
+          <table>
+            <thead><tr><th>TV reduction at 4× budget</th><th class="num">Turbo</th><th class="num">DMD2</th><th class="num">FLUX</th></tr></thead>
+            <tbody>
+              <tr><td>Primary VLM</td><td class="num">14.8%</td><td class="num">16.8%</td><td class="num">44.8%</td></tr>
+              <tr><td>Second VLM</td><td class="num">12.1%</td><td class="num">13.9%</td><td class="num">38.2%</td></tr>
+              <tr><td>Human labels</td><td class="num hi">10.3%</td><td class="num hi">11.7%</td><td class="num hi">35.1%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tblcap">No material quality loss: CLIP difference 0.001 [−0.003, 0.005] under a −0.010 margin. Replacement inference costs 0.148 of the reference and fourfold selection 0.652, preserving a 1.53× speedup.</p>
+      </div>
+      <div>
+        <div class="tblwrap scroll">
+          <table>
+            <thead><tr><th>Training source</th><th class="num">Accuracy</th><th class="num">Worst group</th></tr></thead>
+            <tbody>
+              <tr><td>Reference</td><td class="num">78.4</td><td class="num">70.1</td></tr>
+              <tr><td>Replacement</td><td class="num">72.1</td><td class="num">59.8</td></tr>
+              <tr><td>Quality-only</td><td class="num">72.6</td><td class="num">61.2</td></tr>
+              <tr><td>DefaultShift-Select</td><td class="num hi">76.4</td><td class="num hi">67.3</td></tr>
+              <tr><td>Teacher-first hybrid</td><td class="num">76.9</td><td class="num">68.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tblcap">Downstream classifier trained on synthetic data, balanced evaluation. Select recovers 4.3 accuracy points [2.2, 6.4] and 7.5 worst-group points [3.4, 11.6] over the replacement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="code" class="tint">
+  <div class="wrap narrow wide">
+    <h2>Code</h2>
+    <p class="lede">The audit, statistics, controls, evaluator swaps and DefaultShift-Select are in the <a href="https://github.com/xuanhuayin/DefaultShift">GitHub repository</a>. The core distance needs no GPU:</p>
+    <div class="codebox">
+      <button class="copy" type="button" data-copy="snippet">Copy</button>
+<pre id="snippet"><span class="c"># pip install -r requirements.txt, then from the repository root</span>
+import numpy as np
+from defaultshift.common import adjusted_distance
+
+<span class="c"># integer labels index the 11-color vocabulary; -1 marks unclear</span>
+reference   = [0, 0, 10, 10, 1, 9, 0, 10, 2, 10, 0, 1, 10, 0, 9, 10]
+replacement = [2, 2, 7, 2, 0, 2, 7, 2, 4, 2, 2, 0, 7, 2, 2, 8]
+
+r = adjusted_distance(reference, replacement, "tv", np.random.default_rng(0))
+print(r["raw"], r["floor"], r["adjusted"])   <span class="c"># TV, eta_T, TV_adj</span></pre>
+    </div>
+  </div>
+</section>
+
+<section id="citation">
+  <div class="wrap narrow wide">
+    <h2>Citation</h2>
+    <div class="codebox">
+      <button class="copy" type="button" data-copy="bibtex">Copy</button>
+<pre id="bibtex">@inproceedings{yin2027defaultshift,
+  title     = {DefaultShift: Auditing Semantic Default Shift in Accelerated Text-to-Image Models},
+  author    = {Yin, Xuanhua and Xu, Chuanzhi and Mao, Shunqi and Guo, Wei and Cai, Weidong},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">DefaultShift · AAAI 2027 · Code released under the Apache License 2.0</div></footer>
+
+<script>
+{
+  const rows = [
+    ["SDXL","NitroFusion-Realism-4step","0.269","0.303","0.271","[0.252, 0.354]"],
+    ["SDXL","Turbo","0.226","0.254","0.228","[0.215, 0.293]"],
+    ["SDXL","DMD2","0.210","0.235","0.209","[0.196, 0.273]"],
+    ["SDXL","NitroFusion-Realism-1step","0.205","0.228","0.203","[0.184, 0.273]"],
+    ["FLUX.1-dev","FLUX.1-schnell","0.192","0.203","0.181","[0.169, 0.239]"],
+    ["FLUX.1-dev","SwD-FLUX","0.171","0.187","0.166","[0.150, 0.225]"],
+    ["FLUX.1-dev","SenseFlow-FLUX","0.167","0.182","0.161","[0.143, 0.222]"],
+    ["SD3-Medium","TDM-SD3","0.155","0.170","0.150","[0.136, 0.205]"],
+    ["PixArt","PixArt-LCM","0.107","0.120","0.104","[0.092, 0.148]"],
+    ["SDXL","Flash-SDXL","0.101","0.114","0.098","[0.088, 0.141]"],
+    ["SD1.5","Hyper-SD15","0.073","0.079","0.066","[0.061, 0.098]"],
+    ["SD1.5","SD1.5-LCM","0.060","0.066","0.055","[0.050, 0.083]"],
+    ["SDXL","Lightning","0.040","0.060","0.049","[0.044, 0.077]"],
+    ["SDXL","LCM","0.045","0.054","0.044","[0.040, 0.069]"]
+  ];
+  document.getElementById("audit").innerHTML = rows.map(r =>
+    `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num hi">${r[3]}</td><td class="num">${r[4]}</td><td class="num">${r[5]}</td></tr>`).join("");
+  for (const b of document.querySelectorAll(".copy")) {
+    b.addEventListener("click", async () => {
+      const text = document.getElementById(b.dataset.copy).innerText;
+      try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+      catch (e) { b.textContent = "Select and copy"; }
+      setTimeout(() => { b.textContent = "Copy"; }, 1600);
+    });
+  }
+}
+</script>
+</body>
+</html>
