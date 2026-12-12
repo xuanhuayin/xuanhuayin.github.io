@@ -113,8 +113,8 @@
   <h3>Algorithm Engineering Intern, Large Models</h3>
   <p class="institution">Microsoft · Shanghai</p>
   <p><strong>Web GUI Agent.</strong> I built an agent for multi-step search and navigation across web pages. An outer loop planned and verified milestones. An inner ReAct loop executed 11 action types, with checkpoints to resume interrupted tasks.</p>
-  <p><strong>Post-training.</strong> Training and evaluation data came from an Android prototype. I curated 3,121 action examples across 267 parent tasks, fine-tuned Qwen3-VL-4B-Instruct with LoRA, and used GRPO to reward trajectories based on the final device state.</p>
-  <p><strong>On-device evaluation.</strong> Across eight fixed development tasks with four attempts each, successful trajectories rose from 23/32 with supervised fine-tuning to 24/32 after GRPO. Both policies solved 7/8 tasks within four attempts. For the same observation, trimming context reduced the input by 54.2%, from 6,871 to 3,148 tokens.</p>
+  <p><strong>Post-training.</strong> I curated 3,121 action examples from Android interaction traces covering 267 parent tasks. I fine-tuned Qwen3-VL-4B-Instruct with LoRA, then used GRPO with rewards based on the device’s final state. In an offline test of 168 steps, the supervised model predicted the correct action type 81.5% of the time.</p>
+  <p><strong>On-device evaluation.</strong> On Android devices, I ran eight fixed development tasks four times per policy. Successful trajectories rose from 23/32 with supervised fine-tuning to 24/32 after GRPO. Both policies solved 7/8 tasks within four attempts. For the same observation, trimming context reduced the input by 54.2%, from 6,871 to 3,148 tokens.</p>
 </div><time>Feb – May 2026</time></article>
 <article><span class="timeline-mark"></span><div><h3>Research Assistant</h3><p class="institution">Multimedia Lab · University of Sydney</p><p>Controllable visual generation and efficient video synthesis, with a focus on composable diffusion controls, flow-matching acceleration, and quality–latency evaluation.</p></div><time>Jan 2025 – Present</time></article>
 </div></section>
